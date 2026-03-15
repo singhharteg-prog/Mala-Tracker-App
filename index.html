@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mala Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cormorant+Garamond:wght@300;400;600&family=Noto+Sans+Gurmukhi:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: #7a6030;
+    --deep: #0d0a06;
+    --surface: #161008;
+    --card: #1e1509;
+    --card2: #251b0c;
+    --border: #3a2a10;
+    --text: #f0e6c8;
+    --text-dim: #9a8a6a;
+    --red: #c45c3a;
+    --green: #6aaa7a;
+    --saffron: #e07020;
+  }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--deep);
+  color: var(--text);
+  font-family: 'Crimson Pro', serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background texture */
+body::before {
+  content: '';
+  position: fixed;
+inset: 0;
+background:
+radial-gradient(ellipse 80% 60% at 50% 0%, #2a1a0520 0%, transparent 60%),
+radial-gradient(ellipse 40% 40% at 80% 80%, #c9a84c08 0%, transparent 50%);
+pointer-events: none;
+z-index: 0;
+}
+
+.app {
+position: relative;
+z-index: 1;
+max-width: 780px;
+margin: 0 auto;
+padding: 0 20px 60px;
+}
+
+/* Header */
+header {
+  text-align: center;
+  padding: 48px 0 36px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 40px;
+  position: relative;
+}
+
+header::after {
+  content: '✦';
+  display: block;
+  color: var(--gold);
+  font-size: 12px;
+  margin-top: 20px;
+  letter-spacing: 12px;
+}
+
+.om {
+  font-size: 42px;
+  color: var(--gold);
+  display: block;
+  margin-bottom: 12px;
+  font-family: 'Noto Sans Gurmukhi', sans-serif;
+  text-shadow: 0 0 30px #c9a84c40;
+  animation: glow 3s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 20px #c9a84c30; }
+  to { text-shadow: 0 0 50px #c9a84c70, 0 0 80px #c9a84c30; }
+}
+
+h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 38px;
+  font-weight: 300;
+  color: var(--gold-light);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.subtitle {
+  color: var(--text-dim);
+  font-style: italic;
+  font-size: 17px;
+  margin-top: 6px;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 36px;
+}
+
+.tab {
+  flex: 1;
+  padding: 12px;
+  background: var(--card);
+  color: var(--text-dim);
+  border: none;
+  cursor: pointer;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  border-right: 1px solid var(--border);
+}
+
+.tab:last-child { border-right: none; }
+
+.tab.active {
+  background: var(--card2);
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.tab:hover:not(.active) {
+  background: var(--card2);
+  color: var(--text);
+}
+
+/* Panels */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Goal Cards */
+.goals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.goal-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 22px 26px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.goal-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--gold);
+}
+
+.goal-card:hover { border-color: var(--gold-dim); }
+
+.goal-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.goal-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--gold-light);
+}
+
+.goal-type {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 2px;
+  font-style: italic;
+}
+
+.goal-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-icon {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  width: 30px; height: 30px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.btn-icon:hover { color: var(--gold); border-color: var(--gold-dim); }
+.btn-icon.danger:hover { color: var(--red); border-color: var(--red); }
+
+.goal-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.stat {
+  text-align: center;
+  padding: 10px 6px;
+  background: var(--surface);
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.stat-value {
+  font-size: 20px;
+  color: var(--gold);
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  display: block;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 2px;
+  display: block;
+}
+
+/* Progress bar */
+.progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+.progress-fill.behind { background: linear-gradient(90deg, #7a3020, var(--red)); }
+.progress-fill.ahead { background: linear-gradient(90deg, #3a6040, var(--green)); }
+
+.progress-label {
+  font-size: 13px;
+  color: var(--text-dim);
+  display: flex;
+  justify-content: space-between;
+}
+
+.on-track { color: var(--green); }
+.behind-text { color: var(--red); }
+.done-text { color: var(--gold); }
+
+/* Daily target highlight */
+.daily-target-banner {
+  background: linear-gradient(135deg, #1e1209, #251a0d);
+  border: 1px solid var(--gold-dim);
+  border-radius: 4px;
+  padding: 10px 16px;
+  font-size: 15px;
+  color: var(--text);
+  margin-top: 10px;
+}
+
+.daily-target-banner strong {
+  color: var(--gold);
+}
+
+/* Forms */
+.form-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 30px;
+}
+
+.form-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  color: var(--gold-light);
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  letter-spacing: 2px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group.full { grid-column: 1 / -1; }
+
+label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+}
+
+input, select, textarea {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: 'Crimson Pro', serif;
+  font-size: 16px;
+  padding: 10px 14px;
+  transition: border-color 0.2s;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--gold-dim);
+}
+
+select option { background: var(--card); }
+
+.btn {
+  padding: 12px 28px;
+  border-radius: 4px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+  color: var(--deep);
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px #c9a84c30;
+}
+
+.btn-ghost {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+.btn-ghost:hover {
+  border-color: var(--gold-dim);
+  color: var(--gold);
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Log entry */
+.log-section {
+  margin-bottom: 32px;
+}
+
+.log-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  color: var(--gold-light);
+  margin-bottom: 16px;
+  letter-spacing: 2px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.log-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.log-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.log-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 16px;
+  align-items: center;
+}
+
+.log-date {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.log-jaap {
+  font-size: 17px;
+  color: var(--text);
+}
+
+.log-malas {
+  color: var(--gold);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+}
+
+.log-status {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.status-met {
+  background: #6aaa7a20;
+  color: var(--green);
+  border: 1px solid #6aaa7a40;
+}
+
+.status-missed {
+  background: #c45c3a20;
+  color: var(--red);
+  border: 1px solid #c45c3a40;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-dim);
+  font-style: italic;
+  font-size: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+}
+
+.empty-state .big-icon {
+  font-size: 40px;
+  display: block;
+  margin-bottom: 14px;
+  opacity: 0.4;
+}
+
+/* Log form */
+.log-form {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.log-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+/* Divider ornament */
+.ornament {
+  text-align: center;
+  color: var(--gold-dim);
+  font-size: 14px;
+  letter-spacing: 10px;
+  margin: 12px 0 28px;
+}
+
+/* Responsive */
+@media (max-width: 560px) {
+  .goal-stats { grid-template-columns: repeat(2, 1fr); }
+  .form-grid { grid-template-columns: 1fr; }
+  .log-form-row { grid-template-columns: 1fr; }
+  h1 { font-size: 28px; }
+}
+
+.tooltip {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+/* Mode toggle */
+.mode-toggle {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 10px 14px;
+  background: var(--surface);
+  color: var(--text-dim);
+  border: none;
+  cursor: pointer;
+  font-family: 'Crimson Pro', serif;
+  font-size: 15px;
+  transition: all 0.2s;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+
+.mode-btn:last-child { border-right: none; }
+
+.mode-btn.active {
+  background: var(--card2);
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.mode-btn:hover:not(.active) {
+  background: var(--card2);
+  color: var(--text);
+}
+
+.mode-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-style: italic;
+  margin-top: 6px;
+}
+
+.completed-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+  color: var(--deep);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-left: 8px;
+}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="om">ੴ</span>
+    <h1>Mala Tracker</h1>
+    <p class="subtitle">Track your jaap with devotion</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('goals')">My Goals</button>
+    <button class="tab" onclick="showTab('log')">Log Today</button>
+    <button class="tab" onclick="showTab('history')">History</button>
+    <button class="tab" onclick="showTab('new-goal')">+ New Goal</button>
+  </div>
+
+  <!-- GOALS TAB -->
+
+  <div id="tab-goals" class="panel active">
+    <div class="goals-list" id="goals-list"></div>
+    <div id="goals-empty" class="empty-state" style="display:none">
+      <span class="big-icon">🙏</span>
+      No goals set yet. Begin your seva by adding a new goal.
+    </div>
+  </div>
+
+  <!-- LOG TAB -->
+
+  <div id="tab-log" class="panel">
+    <div class="log-form">
+      <div class="form-title">Log Today's Jaap</div>
+      <div class="ornament">✦ ✦ ✦</div>
+      <div class="log-form-row">
+        <div class="form-group">
+          <label>Goal</label>
+          <select id="log-goal-select">
+            <option value="">Select a goal...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Jaap Count (individual beads)</label>
+          <input type="number" id="log-count" min="1" placeholder="e.g. 540">
+          <div class="tooltip">108 jaap = 1 mala</div>
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="log-date">
+        </div>
+      </div>
+      <div id="log-preview" style="margin-top:14px; display:none" class="daily-target-banner"></div>
+      <div class="form-actions" style="margin-top:18px">
+        <button class="btn btn-primary" onclick="logEntry()">Save Entry</button>
+      </div>
+    </div>
+
+    <div class="log-title">Today's Summary</div>
+    <div id="today-summary"></div>
+
+  </div>
+
+  <!-- HISTORY TAB -->
+
+  <div id="tab-history" class="panel">
+    <div class="form-group" style="margin-bottom:20px">
+      <label>Filter by Goal</label>
+      <select id="history-filter" onchange="renderHistory()">
+        <option value="">All Goals</option>
+      </select>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+  <!-- NEW GOAL TAB -->
+
+  <div id="tab-new-goal" class="panel">
+    <div class="form-card">
+      <div class="form-title" id="goal-form-title">Set a New Goal</div>
+      <div class="ornament">✦ ✦ ✦</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Goal Name</label>
+          <input type="text" id="goal-name" placeholder="e.g. Morning Mool Mantra Seva">
+        </div>
+        <div class="form-group">
+          <label>Jaap Type</label>
+          <select id="goal-type">
+            <option>Mool Mantra</option>
+            <option>Chaupai Sahib</option>
+            <option>Sampat Jaap</option>
+            <option>Waheguru Simran</option>
+            <option>Japji Sahib</option>
+            <option>Anand Sahib</option>
+            <option>Gurmantar</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Custom Jaap Type (optional)</label>
+          <input type="text" id="goal-type-custom" placeholder="If 'Other' selected above">
+        </div>
+
+    <!-- Target Mode Toggle -->
+    <div class="form-group full">
+      <label>Target Type</label>
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="mode-btn-malas" onclick="setTargetMode('malas')">Malas</button>
+        <button class="mode-btn" id="mode-btn-jaap" onclick="setTargetMode('jaap')">Jaap Count</button>
+      </div>
+      <div class="mode-desc" id="mode-desc">Set your target as a number of malas (1 mala = 108 jaap)</div>
+    </div>
+
+    <!-- Malas mode fields -->
+    <div id="field-malas" class="form-group">
+      <label>Target (Malas)</label>
+      <input type="number" id="goal-malas" min="1" placeholder="e.g. 1000">
+      <div class="tooltip">1 mala = 108 jaap</div>
+    </div>
+    <div id="field-jaap-equiv" class="form-group">
+      <label>Equivalent Jaap (auto)</label>
+      <input type="text" id="goal-jaap-total" placeholder="Will calculate" readonly style="opacity:0.6">
+    </div>
+
+    <!-- Jaap mode field -->
+    <div id="field-jaap-direct" class="form-group" style="display:none">
+      <label>Target (Jaap Count)</label>
+      <input type="number" id="goal-jaap-direct" min="1" placeholder="e.g. 10000">
+      <div class="tooltip">Enter the exact number of jaap you want to complete</div>
+    </div>
+
+    <div class="form-group">
+      <label>Start Date</label>
+      <input type="date" id="goal-start">
+    </div>
+    <div class="form-group">
+      <label>End Date</label>
+      <input type="date" id="goal-end">
+    </div>
+    <div class="form-group full">
+      <label>Notes (optional)</label>
+      <textarea id="goal-notes" rows="2" placeholder="Any intention or dedication..."></textarea>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" onclick="saveGoal()">Save Goal</button>
+    <button class="btn btn-ghost" onclick="cancelGoalEdit()">Cancel</button>
+  </div>
+</div>
+
+  </div>
+</div>
+
+<script>
+// ─── Storage ───────────────────────────────────────────────────────────────
+function loadData() {
+  return {
+    goals: JSON.parse(localStorage.getItem('mt_goals') || '[]'),
+    logs: JSON.parse(localStorage.getItem('mt_logs') || '[]')
+  };
+}
+
+function saveData(data) {
+  localStorage.setItem('mt_goals', JSON.stringify(data.goals));
+  localStorage.setItem('mt_logs', JSON.stringify(data.logs));
+}
+
+let editingGoalId = null;
+let currentTargetMode = 'malas'; // 'malas' or 'jaap'
+
+// ─── Target Mode Toggle ────────────────────────────────────────────────────
+function setTargetMode(mode) {
+  currentTargetMode = mode;
+  document.getElementById('mode-btn-malas').classList.toggle('active', mode === 'malas');
+  document.getElementById('mode-btn-jaap').classList.toggle('active', mode === 'jaap');
+
+  document.getElementById('field-malas').style.display = mode === 'malas' ? '' : 'none';
+  document.getElementById('field-jaap-equiv').style.display = mode === 'malas' ? '' : 'none';
+  document.getElementById('field-jaap-direct').style.display = mode === 'jaap' ? '' : 'none';
+
+  document.getElementById('mode-desc').textContent = mode === 'malas'
+    ? 'Set your target as a number of malas (1 mala = 108 jaap)'
+    : 'Set your target as a total jaap count — no malas involved';
+}
+
+// ─── Tabs ──────────────────────────────────────────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  const tabMap = { 'goals': 0, 'log': 1, 'history': 2, 'new-goal': 3 };
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', i === tabMap[name]);
+  });
+  if (name === 'log') renderLogTab();
+  if (name === 'history') renderHistory();
+  if (name === 'goals') renderGoals();
+}
+
+// ─── Helpers ───────────────────────────────────────────────────────────────
+function fmtDate(d) {
+  if (!d) return '';
+  const dt = new Date(d + 'T12:00:00');
+  return dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function daysLeft(endDate) {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const end = new Date(endDate + 'T12:00:00');
+  return Math.ceil((end - now) / 86400000);
+}
+
+function totalDays(startDate, endDate) {
+  const s = new Date(startDate + 'T12:00:00');
+  const e = new Date(endDate + 'T12:00:00');
+  return Math.ceil((e - s) / 86400000) + 1;
+}
+
+function daysElapsed(startDate) {
+  const s = new Date(startDate + 'T12:00:00');
+  const n = new Date(); n.setHours(0,0,0,0);
+  return Math.max(0, Math.ceil((n - s) / 86400000) + 1);
+}
+
+function malaDisplayStr(j) {
+  const whole = Math.floor(j / 108);
+  const rem = j % 108;
+  if (rem === 0) return `${whole} mala${whole !== 1 ? 's' : ''}`;
+  return `${whole} mala${whole !== 1 ? 's' : ''} + ${rem} jaap`;
+}
+
+// Get target in jaap regardless of mode
+function getTargetJaap(g) {
+  if (g.targetMode === 'jaap') return g.targetJaap;
+  return g.targetMalas * 108;
+}
+
+function getGoalLogs(data, goalId) {
+  return data.logs.filter(l => l.goalId === goalId);
+}
+
+function totalJaapDone(data, goalId) {
+  return getGoalLogs(data, goalId).reduce((s, l) => s + l.count, 0);
+}
+
+function dailyTargetJaap(g) {
+  const dl = daysLeft(g.endDate);
+  if (dl <= 0) return null;
+  const data = loadData();
+  const done = totalJaapDone(data, g.id);
+  const remaining = getTargetJaap(g) - done;
+  return Math.max(0, Math.ceil(remaining / dl));
+}
+
+// Format the daily target label depending on goal mode
+function dailyTargetLabel(g, dtJaap) {
+  if (g.targetMode === 'jaap') {
+    return `Today's target: <strong>${dtJaap.toLocaleString()} jaap</strong> to stay on track`;
+  }
+  const dtMalas = (dtJaap / 108).toFixed(2);
+  return `Today's target: <strong>${dtMalas} malas</strong> (${dtJaap.toLocaleString()} jaap) to stay on track`;
+}
+
+// Format progress text depending on goal mode
+function progressText(g, done, totalTarget) {
+  if (g.targetMode === 'jaap') {
+    return `${done.toLocaleString()} / ${totalTarget.toLocaleString()} jaap`;
+  }
+  return `${done.toLocaleString()} / ${totalTarget.toLocaleString()} jaap`;
+}
+
+// ─── Render Goals ──────────────────────────────────────────────────────────
+function renderGoals() {
+  const data = loadData();
+  const list = document.getElementById('goals-list');
+  const empty = document.getElementById('goals-empty');
+
+  if (!data.goals.length) {
+    list.innerHTML = '';
+    empty.style.display = '';
+    return;
+  }
+  empty.style.display = 'none';
+
+  list.innerHTML = data.goals.map(g => {
+    const totalTarget = getTargetJaap(g);
+    const done = totalJaapDone(data, g.id);
+    const isMalaMode = g.targetMode !== 'jaap';
+    const malasDone = Math.floor(done / 108);
+    const pct = Math.min(100, Math.round(done / totalTarget * 100));
+    const dl = daysLeft(g.endDate);
+    const dtJaap = dailyTargetJaap(g);
+    const elapsed = daysElapsed(g.startDate);
+    const expectedDone = Math.ceil((elapsed / totalDays(g.startDate, g.endDate)) * totalTarget);
+    const isCompleted = done >= totalTarget;
+    const isExpired = dl < 0 && !isCompleted;
+
+    let statusClass = '';
+    let statusText = '';
+    if (isCompleted) { statusClass = 'done-text'; statusText = '✓ Goal Completed!'; }
+    else if (isExpired) { statusClass = 'behind-text'; statusText = '✗ Deadline passed'; }
+    else if (done >= expectedDone) { statusClass = 'on-track'; statusText = '↑ On Track'; }
+    else { statusClass = 'behind-text'; statusText = '↓ Behind Schedule'; }
+
+    let fillClass = '';
+    if (isCompleted) fillClass = 'ahead';
+    else if (done < expectedDone) fillClass = 'behind';
+
+    const jaapType = g.typeCustom || g.type;
+
+    // Build stats — if jaap mode, hide malas done stat
+    const statsHtml = isMalaMode ? `
+      <div class="stat">
+        <span class="stat-value">${g.targetMalas.toLocaleString()}</span>
+        <span class="stat-label">Target Malas</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">${malasDone.toLocaleString()}</span>
+        <span class="stat-label">Done Malas</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">${pct}%</span>
+        <span class="stat-label">Complete</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">${dl > 0 ? dl : 0}</span>
+        <span class="stat-label">Days Left</span>
+      </div>` : `
+      <div class="stat">
+        <span class="stat-value">${totalTarget.toLocaleString()}</span>
+        <span class="stat-label">Target Jaap</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">${done.toLocaleString()}</span>
+        <span class="stat-label">Done Jaap</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">${pct}%</span>
+        <span class="stat-label">Complete</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">${dl > 0 ? dl : 0}</span>
+        <span class="stat-label">Days Left</span>
+      </div>`;
+
+    return `
+    <div class="goal-card">
+      <div class="goal-card-header">
+        <div>
+          <div class="goal-name">${g.name}${isCompleted ? '<span class="completed-badge">✓ Done</span>' : ''}</div>
+          <div class="goal-type">${jaapType} · ${isMalaMode ? 'Mala Goal' : 'Jaap Goal'} · Due ${fmtDate(g.endDate)}</div>
+        </div>
+        <div class="goal-actions">
+          <button class="btn-icon" onclick="editGoal('${g.id}')" title="Edit">✎</button>
+          <button class="btn-icon danger" onclick="deleteGoal('${g.id}')" title="Delete">✕</button>
+        </div>
+      </div>
+      <div class="goal-stats">${statsHtml}</div>
+      <div class="progress-bar">
+        <div class="progress-fill ${fillClass}" style="width:${pct}%"></div>
+      </div>
+      <div class="progress-label">
+        <span>${done.toLocaleString()} / ${totalTarget.toLocaleString()} jaap</span>
+        <span class="${statusClass}">${statusText}</span>
+      </div>
+      ${!isCompleted && dl > 0 && dtJaap !== null ? `
+      <div class="daily-target-banner">${dailyTargetLabel(g, dtJaap)}</div>` : ''}
+      ${g.notes ? `<div style="margin-top:10px;font-style:italic;color:var(--text-dim);font-size:14px">"${g.notes}"</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ─── New Goal Form ─────────────────────────────────────────────────────────
+document.getElementById('goal-malas').addEventListener('input', function() {
+  const m = parseFloat(this.value) || 0;
+  document.getElementById('goal-jaap-total').value = m ? (m * 108).toLocaleString() + ' jaap' : '';
+});
+
+function saveGoal() {
+  const name = document.getElementById('goal-name').value.trim();
+  const type = document.getElementById('goal-type').value;
+  const typeCustom = document.getElementById('goal-type-custom').value.trim();
+  const start = document.getElementById('goal-start').value;
+  const end = document.getElementById('goal-end').value;
+  const notes = document.getElementById('goal-notes').value.trim();
+
+  if (!name) { alert('Please enter a goal name.'); return; }
+  if (!start || !end) { alert('Please set start and end dates.'); return; }
+  if (end <= start) { alert('End date must be after start date.'); return; }
+
+  let goalData = { name, type, typeCustom, startDate: start, endDate: end, notes, targetMode: currentTargetMode };
+
+  if (currentTargetMode === 'malas') {
+    const malas = parseInt(document.getElementById('goal-malas').value);
+    if (!malas || malas < 1) { alert('Please enter a valid target in malas.'); return; }
+    goalData.targetMalas = malas;
+    goalData.targetJaap = malas * 108;
+  } else {
+    const jaap = parseInt(document.getElementById('goal-jaap-direct').value);
+    if (!jaap || jaap < 1) { alert('Please enter a valid jaap count.'); return; }
+    goalData.targetJaap = jaap;
+    goalData.targetMalas = null;
+  }
+
+  const data = loadData();
+
+  if (editingGoalId) {
+    const idx = data.goals.findIndex(g => g.id === editingGoalId);
+    if (idx >= 0) data.goals[idx] = { ...data.goals[idx], ...goalData };
+    editingGoalId = null;
+  } else {
+    data.goals.push({ id: Date.now().toString(), ...goalData, created: today() });
+  }
+
+  saveData(data);
+  clearGoalForm();
+  populateGoalSelects();
+  showTab('goals');
+}
+
+function clearGoalForm() {
+  ['goal-name','goal-type-custom','goal-malas','goal-jaap-total','goal-jaap-direct','goal-notes'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('goal-type').value = 'Mool Mantra';
+  document.getElementById('goal-start').value = today();
+  document.getElementById('goal-form-title').textContent = 'Set a New Goal';
+  setTargetMode('malas');
+  editingGoalId = null;
+}
+
+function cancelGoalEdit() {
+  clearGoalForm();
+  showTab('goals');
+}
+
+function editGoal(id) {
+  const data = loadData();
+  const g = data.goals.find(g => g.id === id);
+  if (!g) return;
+  editingGoalId = id;
+  document.getElementById('goal-name').value = g.name;
+  document.getElementById('goal-type').value = g.type;
+  document.getElementById('goal-type-custom').value = g.typeCustom || '';
+  document.getElementById('goal-start').value = g.startDate;
+  document.getElementById('goal-end').value = g.endDate;
+  document.getElementById('goal-notes').value = g.notes || '';
+
+  const mode = g.targetMode || 'malas';
+  setTargetMode(mode);
+  if (mode === 'malas') {
+    document.getElementById('goal-malas').value = g.targetMalas;
+    document.getElementById('goal-jaap-total').value = (g.targetMalas * 108).toLocaleString() + ' jaap';
+  } else {
+    document.getElementById('goal-jaap-direct').value = g.targetJaap;
+  }
+
+  document.getElementById('goal-form-title').textContent = 'Edit Goal';
+  showTab('new-goal');
+}
+
+function deleteGoal(id) {
+  if (!confirm('Delete this goal and all its logs? This cannot be undone.')) return;
+  const data = loadData();
+  data.goals = data.goals.filter(g => g.id !== id);
+  data.logs = data.logs.filter(l => l.goalId !== id);
+  saveData(data);
+  populateGoalSelects();
+  renderGoals();
+}
+
+// ─── Log Entry ─────────────────────────────────────────────────────────────
+function populateGoalSelects() {
+  const data = loadData();
+  const opts = data.goals.map(g => `<option value="${g.id}">${g.name} (${g.typeCustom || g.type})</option>`).join('');
+  document.getElementById('log-goal-select').innerHTML = '<option value="">Select a goal...</option>' + opts;
+  document.getElementById('history-filter').innerHTML = '<option value="">All Goals</option>' + opts;
+}
+
+document.getElementById('log-count').addEventListener('input', updateLogPreview);
+document.getElementById('log-goal-select').addEventListener('change', updateLogPreview);
+
+function updateLogPreview() {
+  const count = parseInt(document.getElementById('log-count').value) || 0;
+  const goalId = document.getElementById('log-goal-select').value;
+  const preview = document.getElementById('log-preview');
+  if (!count) { preview.style.display = 'none'; return; }
+
+  const data = loadData();
+  const g = goalId ? data.goals.find(g => g.id === goalId) : null;
+  const isMalaMode = !g || g.targetMode !== 'jaap';
+
+  let html = '';
+  if (isMalaMode) {
+    const malas = Math.floor(count / 108);
+    const rem = count % 108;
+    html = `This equals <strong>${malas} mala${malas !== 1 ? 's' : ''}</strong>${rem ? ' + ' + rem + ' jaap' : ''} (${count} jaap total)`;
+  } else {
+    html = `<strong>${count.toLocaleString()} jaap</strong> logged`;
+  }
+
+  if (g) {
+    const dtJaap = dailyTargetJaap(g);
+    if (dtJaap !== null) {
+      if (count >= dtJaap) {
+        html += ` · <span class="on-track">✓ Daily target met!</span>`;
+      } else {
+        const diff = dtJaap - count;
+        if (g.targetMode === 'jaap') {
+          html += ` · <span class="behind-text">${diff.toLocaleString()} more jaap needed for today's target</span>`;
+        } else {
+          html += ` · <span class="behind-text">${diff} more jaap needed for today's target</span>`;
+        }
+      }
+    }
+  }
+
+  preview.innerHTML = html;
+  preview.style.display = '';
+}
+
+function logEntry() {
+  const goalId = document.getElementById('log-goal-select').value;
+  const count = parseInt(document.getElementById('log-count').value);
+  const date = document.getElementById('log-date').value;
+
+  if (!goalId) { alert('Please select a goal.'); return; }
+  if (!count || count < 1) { alert('Please enter a valid jaap count.'); return; }
+  if (!date) { alert('Please select a date.'); return; }
+
+  const data = loadData();
+  const existing = data.logs.findIndex(l => l.goalId === goalId && l.date === date);
+  if (existing >= 0) {
+    if (!confirm(`You already have an entry for this goal on ${fmtDate(date)}. Replace it?`)) return;
+    data.logs[existing].count = count;
+  } else {
+    data.logs.push({ id: Date.now().toString(), goalId, count, date, saved: new Date().toISOString() });
+  }
+
+  saveData(data);
+  document.getElementById('log-count').value = '';
+  document.getElementById('log-preview').style.display = 'none';
+  renderLogTab();
+  renderGoals();
+}
+
+function renderLogTab() {
+  const data = loadData();
+  const t = today();
+  const todayLogs = data.logs.filter(l => l.date === t);
+
+  const container = document.getElementById('today-summary');
+  if (!todayLogs.length) {
+    container.innerHTML = '<div class="empty-state"><span class="big-icon">📿</span>No entries logged for today yet.</div>';
+    return;
+  }
+
+  container.innerHTML = '<div class="log-items">' + todayLogs.map(l => {
+    const g = data.goals.find(g => g.id === l.goalId);
+    const goalName = g ? g.name : 'Unknown Goal';
+    const dtJaap = g ? dailyTargetJaap(g) : null;
+    const met = dtJaap !== null && l.count >= dtJaap;
+    const isMalaMode = !g || g.targetMode !== 'jaap';
+    const countDisplay = isMalaMode ? malaDisplayStr(l.count) : `${l.count.toLocaleString()} jaap`;
+    return `
+    <div class="log-item">
+      <div>
+        <div class="log-jaap">${goalName}</div>
+        <div class="log-date">${fmtDate(l.date)}</div>
+      </div>
+      <div class="log-jaap">${l.count.toLocaleString()} jaap</div>
+      <div class="log-malas">${countDisplay}</div>
+      <span class="log-status ${met ? 'status-met' : 'status-missed'}">${met ? 'Target Met' : 'Partial'}</span>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+// ─── History ───────────────────────────────────────────────────────────────
+function renderHistory() {
+  const data = loadData();
+  const filter = document.getElementById('history-filter').value;
+  let logs = [...data.logs].sort((a, b) => b.date.localeCompare(a.date));
+  if (filter) logs = logs.filter(l => l.goalId === filter);
+
+  const container = document.getElementById('history-list');
+  if (!logs.length) {
+    container.innerHTML = '<div class="empty-state"><span class="big-icon">📿</span>No entries yet.</div>';
+    return;
+  }
+
+  container.innerHTML = '<div class="log-items">' + logs.map(l => {
+    const g = data.goals.find(g => g.id === l.goalId);
+    const goalName = g ? g.name : 'Deleted Goal';
+    const type = g ? (g.typeCustom || g.type) : '';
+    const dtJaap = g ? dailyTargetJaap(g) : null;
+    const met = dtJaap !== null && l.count >= dtJaap;
+    const isMalaMode = !g || g.targetMode !== 'jaap';
+    const countDisplay = isMalaMode ? malaDisplayStr(l.count) : `${l.count.toLocaleString()} jaap`;
+
+    return `
+    <div class="log-item">
+      <div>
+        <div class="log-jaap">${goalName}</div>
+        <div class="log-date">${fmtDate(l.date)}${type ? ' · ' + type : ''}</div>
+      </div>
+      <div class="log-jaap">${l.count.toLocaleString()} jaap</div>
+      <div class="log-malas">${countDisplay}</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span class="log-status ${met ? 'status-met' : 'status-missed'}">${met ? 'Met' : 'Partial'}</span>
+        <button class="btn-icon danger" onclick="deleteLog('${l.id}')" title="Delete">✕</button>
+      </div>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+function deleteLog(id) {
+  if (!confirm('Delete this log entry?')) return;
+  const data = loadData();
+  data.logs = data.logs.filter(l => l.id !== id);
+  saveData(data);
+  renderHistory();
+  renderGoals();
+}
+
+// ─── Init ──────────────────────────────────────────────────────────────────
+document.getElementById('goal-start').value = today();
+document.getElementById('log-date').value = today();
+setTargetMode('malas');
+populateGoalSelects();
+renderGoals();
+</script>
+
+</body>
+</html>
